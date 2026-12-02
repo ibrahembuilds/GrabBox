@@ -1,0 +1,8 @@
+data
+.git
+.dashboard
+.playwright-mcp
+test
+**/.env
+**/MY-SERVER.md
+node_modules

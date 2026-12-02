@@ -1,0 +1,14 @@
+# Saved pages, secrets and private notes must never be published
+data/
+.env
+*.env
+!env.example
+deploy/MY-SERVER.md
+.dashboard/
+.playwright-mcp/
+node_modules/
+# Backups downloaded from the app contain your own data
+grabbox-vault-*.json
+grabbox-projects*.json
+copydesk-vault-*.json
+copydesk-projects*.json

@@ -1,0 +1,19 @@
+name: grabbox
+services:
+  grabbox:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4321:4321" # reachable only through the web server on the same machine
+    environment:
+      ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN in deploy/.env}
+      OWNER_KEY: ${OWNER_KEY:?set OWNER_KEY in deploy/.env}
+      TRUST_PROXY: "1"
+      MAX_STORAGE_MB: ${MAX_STORAGE_MB:-2048}
+    volumes:
+      - data:/app/data
+volumes:
+  data:
+    name: ${DATA_VOLUME:-grabbox-data}

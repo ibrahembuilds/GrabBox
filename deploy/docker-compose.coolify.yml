@@ -1,0 +1,42 @@
+# For a server that runs Coolify (its Traefik proxy already owns ports 80 and 443).
+# Adds one container; it does not change the proxy or any other app.
+name: grabbox
+services:
+  grabbox:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: grabbox:latest
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN in deploy/.env}
+      OWNER_KEY: ${OWNER_KEY:?set OWNER_KEY in deploy/.env}
+      TRUST_PROXY: "1"
+      MAX_STORAGE_MB: ${MAX_STORAGE_MB:-2048}
+    volumes:
+      - data:/app/data
+    networks:
+      - coolify
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.services.grabbox.loadbalancer.server.port: "4321"
+      traefik.http.middlewares.grabbox-https.redirectscheme.scheme: https
+      traefik.http.middlewares.grabbox-hsts.headers.stsSeconds: "31536000"
+      traefik.http.routers.grabbox-http.entrypoints: http
+      traefik.http.routers.grabbox-http.rule: Host(`${DOMAIN}`)
+      traefik.http.routers.grabbox-http.middlewares: grabbox-https
+      traefik.http.routers.grabbox-http.service: grabbox
+      traefik.http.routers.grabbox.entrypoints: https
+      traefik.http.routers.grabbox.rule: Host(`${DOMAIN}`)
+      traefik.http.routers.grabbox.middlewares: grabbox-hsts
+      traefik.http.routers.grabbox.service: grabbox
+      traefik.http.routers.grabbox.tls: "true"
+      traefik.http.routers.grabbox.tls.certresolver: letsencrypt
+networks:
+  coolify:
+    external: true
+volumes:
+  data:
+    name: ${DATA_VOLUME:-grabbox-data}

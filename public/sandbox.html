@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview</title>
+</head>
+<body>
+<script>
+// Waits for the studio to send the page to run. The frame is sandboxed, so it has no access to the app.
+(function () {
+  function receive(event) {
+    if (event.source !== parent || !event.data || event.data.type !== "cd-run") return;
+    removeEventListener("message", receive);
+    document.open();
+    document.write(event.data.html);
+    document.close();
+  }
+  addEventListener("message", receive);
+  parent.postMessage({ type: "cd-ready" }, "*");
+})();
+</script>
+</body>
+</html>

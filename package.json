@@ -1,0 +1,14 @@
+{
+  "name": "grabbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "No-account shared pages, HTML studio and encrypted key vault.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
